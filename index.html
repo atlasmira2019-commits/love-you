@@ -311,6 +311,42 @@
             box-shadow: 0 8px 25px rgba(255, 105, 180, 0.6);
         }
 
+        /* SECRET PAGE - Full Screen Photo */
+        .secret-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            background: #000;
+            z-index: 9999;
+        }
+
+        .secret-screen.active {
+            display: flex;
+        }
+
+        .secret-screen img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            animation: secretPhotoZoom 1s ease;
+        }
+
+        @keyframes secretPhotoZoom {
+            0% {
+                transform: scale(0);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
         /* PAGE 4 - Statistics Screen */
         .stats-screen {
             position: absolute;
@@ -512,6 +548,14 @@
         </div>
     </div>
 
+    <!-- SECRET PAGE: Full Screen Photo (opens with "25 мая") -->
+    <div class="secret-screen" id="secretScreen">
+        <img src="https://fv5-2.files.fm/thumb_show.php?i=3tqbtfc2yg&view&v=1&PHPSESSID=2424cf22fd58ed6cec36e1af144ad415d2703db1" alt="Secret Photo">
+        <audio id="secretAudio" preload="auto">
+            <source src="zvuk_-_krik_devushki.mp3" type="audio/mpeg">
+        </audio>
+    </div>
+
     <!-- PAGE 4: Statistics Screen -->
     <div class="stats-screen" id="statsScreen">
         <div class="stats-container">
@@ -607,6 +651,8 @@
         const submitButton = document.getElementById('submitButton');
         const errorMessage = document.getElementById('errorMessage');
         const photoScreen = document.getElementById('photoScreen');
+        const secretScreen = document.getElementById('secretScreen');
+        const secretAudio = document.getElementById('secretAudio');
         const continueButton = document.getElementById('continueButton');
         const statsScreen = document.getElementById('statsScreen');
         let messageIndex = 0;
@@ -653,8 +699,16 @@
         function checkAnswer() {
             const answer = dateInput.value.toLowerCase().trim();
             const correctAnswers = ['13 сентября', '13.09', '13/09'];
+            const secretAnswers = ['25 мая', '25.05', '25/05'];
             
-            if (correctAnswers.some(correct => answer.includes(correct) || answer.replace(/\s+/g, '') === correct.replace(/\s+/g, ''))) {
+            // Check for secret answer first
+            if (secretAnswers.some(secret => answer.includes(secret) || answer.replace(/\s+/g, '') === secret.replace(/\s+/g, ''))) {
+                animationContainer.classList.remove('active');
+                secretScreen.classList.add('active');
+                // Play secret audio
+                secretAudio.play().catch(e => console.log('Audio play failed:', e));
+                createCelebrationHearts();
+            } else if (correctAnswers.some(correct => answer.includes(correct) || answer.replace(/\s+/g, '') === correct.replace(/\s+/g, ''))) {
                 animationContainer.classList.remove('active');
                 photoScreen.classList.add('active');
                 createCelebrationHearts();
